@@ -238,3 +238,50 @@ pub fn brief_markdown(
     );
     out
 }
+
+/// Signed change for one class, in BTC or "no change".
+fn signed_change(delta: i128) -> String {
+    if delta == 0 {
+        return "no change".to_string();
+    }
+    let sign = if delta < 0 { "-" } else { "+" };
+    format!("{sign}{}", format_sats(delta.unsigned_abs() as u64))
+}
+
+/// A table of what changed between two measurements.
+pub fn diff_table(deltas: &[merestone_core::ClassDelta]) -> String {
+    let mut out = String::new();
+    out.push_str(&format!(
+        "{:<28} {:<14} {:>16} {:>16} {:>16}\n",
+        "address class", "exposure", "before", "after", "change"
+    ));
+    out.push_str(&"-".repeat(94));
+    out.push('\n');
+    for delta in deltas {
+        let change = delta.delta();
+        let trend = if change == 0 {
+            "-"
+        } else if delta.exposure == ExposureClass::Compensated {
+            // Growth in a compensated class is progress, not deterioration.
+            if change > 0 {
+                "migrated"
+            } else {
+                "un-migrated"
+            }
+        } else if change < 0 {
+            "reduced"
+        } else {
+            "GREW"
+        };
+        out.push_str(&format!(
+            "{:<28} {:<14} {:>16} {:>16} {:>16}  {}\n",
+            truncate(&delta.name, 28),
+            delta.exposure.label(),
+            format_sats(delta.before),
+            format_sats(delta.after),
+            signed_change(delta.delta()),
+            trend
+        ));
+    }
+    out
+}

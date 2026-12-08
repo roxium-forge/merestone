@@ -39,7 +39,9 @@ fn help_lists_every_command() {
     let out = run(&["help"]);
     assert!(out.status.success());
     let text = stdout(&out);
-    for command in ["budget", "assay", "exposure", "plan", "report", "matrix"] {
+    for command in [
+        "budget", "assay", "exposure", "diff", "plan", "report", "matrix",
+    ] {
         assert!(text.contains(command), "help should mention {command}");
     }
 }
@@ -181,4 +183,47 @@ fn matrix_prints_the_compatibility_table() {
     let text = stdout(&out);
     assert!(text.contains("QRL"));
     assert!(text.contains("by-default"));
+}
+
+#[test]
+fn diff_reports_a_real_reduction_in_exposure() {
+    let before = fixture("example-ledger.tsv");
+    let after = fixture("example-ledger-after.tsv");
+    let out = run(&["diff", before.to_str().unwrap(), after.to_str().unwrap()]);
+    assert!(out.status.success(), "stderr: {}", stderr(&out));
+
+    let text = stdout(&out);
+    assert!(
+        text.contains("P2PK-legacy"),
+        "the rotated class must appear"
+    );
+    assert!(
+        text.contains("P2MR-migrated"),
+        "the receiving class must appear"
+    );
+    assert!(text.contains("reduced"), "at-risk must fall: {text}");
+    // 802.5 BTC at risk before, 240 BTC after.
+    assert!(text.contains("240 BTC"), "after-figure: {text}");
+}
+
+#[test]
+fn diff_gate_fails_when_exposure_grows() {
+    // Run the comparison backwards: that is an increase.
+    let before = fixture("example-ledger-after.tsv");
+    let after = fixture("example-ledger.tsv");
+    let out = run(&[
+        "diff",
+        before.to_str().unwrap(),
+        after.to_str().unwrap(),
+        "--fail-on-increase",
+    ]);
+    assert!(!out.status.success(), "the gate must fail on growth");
+    assert!(stderr(&out).contains("increased"));
+}
+
+#[test]
+fn diff_without_two_paths_is_a_usage_error() {
+    let out = run(&["diff", "only-one.tsv"]);
+    assert!(!out.status.success());
+    assert!(stderr(&out).contains("expected two ledger files"));
 }

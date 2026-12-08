@@ -11,11 +11,13 @@
 //! standard, and every number is reproduced by `cargo test`.
 
 pub mod budget;
+pub mod diff;
 pub mod exposure;
 pub mod schemes;
 pub mod units;
 
 pub use budget::{compute, human_bytes, table, BudgetInput, SchemeBudget};
+pub use diff::{diff as diff_ledgers, verdict, ClassDelta};
 pub use exposure::{AddressClass, ExposureClass, ExposureLedger, LedgerError};
 pub use schemes::SigScheme;
 pub use units::{format_pct, format_sats, thousands};

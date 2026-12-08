@@ -25,6 +25,7 @@ COMMANDS:
     budget    What migration costs in bytes and storage, at your throughput
     assay     Read a CycloneDX CBOM and report exposed primitives
     exposure  Read an exposure ledger and report what is actually at risk
+    diff      Compare two ledgers: did exposure actually fall?
     plan      The migration phase model, or a sequenced plan from a ledger
     report    Write a full exposure brief (Markdown)
     matrix    Print the compatibility matrix (data/compat-matrix.tsv)
@@ -48,6 +49,9 @@ ASSAY OPTIONS:
 PLAN / REPORT OPTIONS:
     --out <FILE>           write Markdown to FILE instead of stdout
     --tps, --sigs, ...     same workload flags as budget
+
+DIFF OPTIONS:
+    --fail-on-increase     exit non-zero if exposure grew since the previous ledger
 ";
 
 fn main() -> ExitCode {
@@ -56,6 +60,7 @@ fn main() -> ExitCode {
         Some("budget") => budget_cmd(&args[1..]),
         Some("assay") => assay_cmd(&args[1..]),
         Some("exposure") => exposure_cmd(&args[1..]),
+        Some("diff") => diff_cmd(&args[1..]),
         Some("plan") => plan_dispatch(&args[1..]),
         Some("report") => report_cmd(&args[1..]),
         Some("matrix") => matrix_cmd(&args[1..]),
@@ -364,4 +369,71 @@ fn report_cmd(args: &[String]) -> ExitCode {
     let input = budget_input(args);
     let document = render::brief_markdown(path, &ledger, &input, &today_utc());
     emit(&document, opt_value(args, "--out"))
+}
+
+/// Every non-flag argument, in order, skipping values that belong to flags.
+fn positionals(args: &[String]) -> Vec<&str> {
+    const VALUE_FLAGS: [&str; 7] = [
+        "--out",
+        "--tps",
+        "--sigs",
+        "--payload",
+        "--years",
+        "--peers",
+        "--ledger",
+    ];
+    let mut found = Vec::new();
+    let mut expect_value = false;
+    for arg in args {
+        if expect_value {
+            expect_value = false;
+            continue;
+        }
+        if VALUE_FLAGS.contains(&arg.as_str()) {
+            expect_value = true;
+            continue;
+        }
+        if arg.starts_with("--") {
+            continue;
+        }
+        found.push(arg.as_str());
+    }
+    found
+}
+
+fn diff_cmd(args: &[String]) -> ExitCode {
+    let paths = positionals(args);
+    if paths.len() < 2 {
+        eprintln!("diff: expected two ledger files: <before.tsv> <after.tsv>\n");
+        eprintln!("  merestone diff old-ledger.tsv new-ledger.tsv");
+        return ExitCode::FAILURE;
+    }
+
+    let before = match load_ledger(paths[0]) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("diff: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+    let after = match load_ledger(paths[1]) {
+        Ok(l) => l,
+        Err(e) => {
+            eprintln!("diff: {e}");
+            return ExitCode::FAILURE;
+        }
+    };
+
+    let deltas = merestone_core::diff_ledgers(&before, &after);
+    println!("merestone diff - {} -> {}", paths[0], paths[1]);
+    println!();
+    print!("{}", render::diff_table(&deltas));
+    println!();
+    println!("{}", merestone_core::verdict(&before, &after));
+
+    if has_flag(args, "--fail-on-increase") && after.at_risk() > before.at_risk() {
+        eprintln!("diff: exposure increased since the previous measurement");
+        return ExitCode::FAILURE;
+    }
+    ExitCode::SUCCESS
 }

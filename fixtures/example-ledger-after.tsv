@@ -1,0 +1,15 @@
+# The same operator, one quarter later.
+#
+# P2PK-legacy is gone: 412.5 BTC rotated out of a published-key output type.
+# Its value now sits in P2MR, which does not reveal a signing key.
+# Hot-wallet balance was reduced from 210 BTC to 90 BTC.
+# Total is 0.04 BTC lower: transaction fees paid during the rotation.
+#
+# Run: merestone diff fixtures/example-ledger.tsv fixtures/example-ledger-after.tsv
+
+address_class	exposure	addresses	value
+P2PKH-reused	structural	8431	9500000000
+P2TR-keypath	structural	6214	2100000000
+P2WPKH-hot-wallet	operational	312400	9000000000
+P2SH-multisig-2of3	operational	182	3400000000
+P2MR-migrated	compensated	1280	57110000000
