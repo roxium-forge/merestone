@@ -2,6 +2,8 @@
 :toc: left
 :toclevels: 2
 
+image:https://github.com/roxium-forge/merestone/actions/workflows/ci.yml/badge.svg["ci",link="https://github.com/roxium-forge/merestone/actions/workflows/ci.yml"]
+
 *Durability assessment for post-quantum crypto systems.*
 
 A merestone is the fixed reference stone a parish re-walked every year to confirm
