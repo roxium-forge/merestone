@@ -38,12 +38,69 @@ one.
 ----
 cargo build --release
 
+# what is exposed, in currency, by output type
+./target/release/merestone exposure fixtures/example-ledger.tsv
+
+# what migration costs at a given throughput
 ./target/release/merestone budget --tps 10000
-./target/release/merestone assay my-cbom.json
-./target/release/merestone assay my-cbom.json --fail-on-vulnerable   # CI gate
-./target/release/merestone plan
+
+# what to do first, in order, with an acceptance test per step
+./target/release/merestone plan fixtures/example-ledger.tsv --out plan.md
+
+# all three, as one document
+./target/release/merestone report fixtures/example-ledger.tsv --tps 10000 --out brief.md
+
+# inventory a codebase's crypto from any CBOM, and gate CI on it
+./target/release/merestone assay my-cbom.json --fail-on-vulnerable
+
+# who supports post-quantum signing today
 ./target/release/merestone matrix
 ----
+
+=== The three questions
+
+|===
+| Question | Command | Output
+
+| How much of my value is exposed?
+| `exposure`
+| An amount in currency, split into structural (a new key does not help) and
+  operational (fixable by process)
+
+| What does migration cost?
+| `budget`
+| Signature bytes per second, per day, and per year of retention, per scheme
+
+| What do I do first?
+| `plan`
+| A rotation order by value at risk, with an acceptance test per row
+|===
+
+=== Worked example
+
+[source,text]
+----
+$ merestone exposure fixtures/example-ledger.tsv
+
+address class                exposure          addresses            value    share
+------------------------------------------------------------------------------------
+P2PK-legacy                  structural            1,240        412.5 BTC    50.8%
+P2WPKH-hot-wallet            operational         312,400          210 BTC    25.9%
+P2PKH-reused                 structural            8,431           95 BTC    11.7%
+P2TR-keypath                 structural            6,214           51 BTC     6.3%
+P2SH-multisig-2of3           operational             182           34 BTC     4.2%
+P2MR-migrated                compensated              40            9 BTC     1.1%
+------------------------------------------------------------------------------------
+total                                            328,507        811.5 BTC   100.0%
+
+at risk (structural + operational): 802.5 BTC of 811.5 BTC (98.9%)
+compensated: 9 BTC (1.1%)
+----
+
+Note what that says: 50.8% of the value sits behind a public key that is already
+on-chain. Adding a post-quantum key to that account protects nothing until the
+coins move. That is the distinction the tool exists to make visible, and it is
+the distinction that `plan` then orders.
 
 === What the numbers mean
 
@@ -110,6 +167,14 @@ cargo build
 
 See `CONTRIBUTING.md`. Corrections to the compatibility matrix are the most
 valuable contribution and the easiest place to start.
+
+== Documentation
+
+* `spec/PQM-001.adoc` — the normative model: exposure classes and migration phases
+* `docs/ESSAY-01-address-fragmentation.md` — why the retrofit is where the risk is
+* `docs/EXPOSURE-BRIEF-TEMPLATE.md` — the structure of a paid assessment
+* `docs/GRANT-NARRATIVE.md` — the funded-work application this supports
+* `CHANGELOG.md` — what changed and when
 
 == License
 
