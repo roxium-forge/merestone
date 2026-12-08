@@ -13,7 +13,9 @@
 pub mod budget;
 pub mod exposure;
 pub mod schemes;
+pub mod units;
 
 pub use budget::{compute, human_bytes, table, BudgetInput, SchemeBudget};
-pub use exposure::{AddressClass, ExposureClass, ExposureLedger};
+pub use exposure::{AddressClass, ExposureClass, ExposureLedger, LedgerError};
 pub use schemes::SigScheme;
+pub use units::{format_pct, format_sats, thousands};

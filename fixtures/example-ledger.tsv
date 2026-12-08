@@ -1,0 +1,18 @@
+# Example exposure ledger for merestone
+#
+# This is the Phase 0 deliverable: what you hold, by output type, split by how
+# exposed it actually is. Values are in satoshis.
+#
+# structural  = public key already on-chain; a new PQ key does not protect this
+# operational = key not revealed, but the signing practice is unsafe
+# compensated = moved behind a PQ-safe or hash-locked output, or key retired
+#
+# The numbers here are illustrative, not anyone's real holdings.
+
+address_class	exposure	addresses	value
+P2PK-legacy	structural	1240	41250000000
+P2TR-keypath	structural	6214	5100000000
+P2PKH-reused	structural	8431	9500000000
+P2WPKH-hot-wallet	operational	312400	21000000000
+P2SH-multisig-2of3	operational	182	3400000000
+P2MR-migrated	compensated	40	900000000

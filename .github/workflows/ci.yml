@@ -27,5 +27,17 @@ jobs:
       - name: Smoke test the binary
         run: |
           cargo run --quiet -- budget --tps 10000
-          cargo run --quiet -- plan
+          cargo run --quiet -- exposure fixtures/example-ledger.tsv
+          cargo run --quiet -- plan fixtures/example-ledger.tsv
+          cargo run --quiet -- report fixtures/example-ledger.tsv --tps 10000 --out /tmp/brief.md
           cargo run --quiet -- matrix
+          cargo run --quiet -- plan
+          cargo run --quiet -- assay fixtures/sample-cbom.json
+
+      - name: The assay gate must fail on vulnerable input
+        run: |
+          if cargo run --quiet -- assay fixtures/sample-cbom.json --fail-on-vulnerable; then
+            echo "expected the gate to fail"; exit 1
+          else
+            echo "gate behaved correctly"
+          fi
