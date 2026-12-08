@@ -24,3 +24,15 @@ a code path that does any of those things, that is a vulnerability, not a featur
 * The JSON reader in `merestone-cbom` is parsing untrusted input by design.
   Panics, unbounded memory growth, or stack exhaustion on malformed documents are
   in scope.
+
+## Handling ledgers
+
+An exposure ledger is **sensitive**. It says how much you hold, where, and which
+of it is weakest. Treat it like a bank statement:
+
+* Do not commit a real ledger to a public repository. `.gitignore` covers
+  `*.local.tsv` and the default output filenames, but that is a safety net, not a
+  policy.
+* Generated briefs contain the same figures. Same rule.
+* merestone never writes your ledger anywhere except the path you pass with
+  `--out`, and it never opens a network connection.

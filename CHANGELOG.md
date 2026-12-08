@@ -15,14 +15,19 @@ All notable changes to this project are recorded here. The format is loosely
   generic phase model.
 - `merestone report <ledger>` — the full exposure brief as Markdown: what is
   exposed, what migration costs, what to do first. `--out` writes a file.
+- `merestone diff <before> <after>` — re-measurement. Shows what changed per
+  address class and whether the at-risk total actually fell. `--fail-on-increase`
+  turns it into a monitoring gate. Growth in a compensated class is reported as
+  progress, not as a regression.
 - `--out <FILE>` for `plan` and `report`.
 - `merestone_core::units` — satoshi/BTC formatting, thousands separators, and
   civil-date conversion (no date library).
 - `ExposureLedger::from_tsv`, `by_value`, `actionable_by_value`, `of_class`.
   Parse errors carry the line number, because a silently dropped row would
   understate exposure.
-- `fixtures/example-ledger.tsv`.
-- 11 integration tests that execute the built binary.
+- `fixtures/example-ledger.tsv` and `fixtures/example-ledger-after.tsv`, a
+  before/after pair that demonstrates a completed rotation.
+- 14 integration tests that execute the built binary.
 
 ### Changed
 

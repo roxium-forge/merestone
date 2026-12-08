@@ -30,6 +30,7 @@ jobs:
           cargo run --quiet -- exposure fixtures/example-ledger.tsv
           cargo run --quiet -- plan fixtures/example-ledger.tsv
           cargo run --quiet -- report fixtures/example-ledger.tsv --tps 10000 --out /tmp/brief.md
+          cargo run --quiet -- diff fixtures/example-ledger.tsv fixtures/example-ledger-after.tsv
           cargo run --quiet -- matrix
           cargo run --quiet -- plan
           cargo run --quiet -- assay fixtures/sample-cbom.json

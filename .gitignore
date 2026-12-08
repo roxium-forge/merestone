@@ -10,3 +10,10 @@ Cargo.lock.bak
 .vscode/
 .idea/
 *.swp
+
+# Never commit a real exposure ledger or a generated brief. See SECURITY.md.
+*.local.tsv
+exposure-brief.md
+migration-plan.md
+brief.md
+plan.md

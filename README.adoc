@@ -50,6 +50,9 @@ cargo build --release
 # all three, as one document
 ./target/release/merestone report fixtures/example-ledger.tsv --tps 10000 --out brief.md
 
+# did the migration actually work? compare two measurements
+./target/release/merestone diff fixtures/example-ledger.tsv fixtures/example-ledger-after.tsv
+
 # inventory a codebase's crypto from any CBOM, and gate CI on it
 ./target/release/merestone assay my-cbom.json --fail-on-vulnerable
 
