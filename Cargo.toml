@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/merestone-core",
+    "crates/merestone-cbom",
+    "crates/merestone-chain",
+    "crates/merestone-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/roxium-forge/merestone"
+description = "Durability assessment for post-quantum crypto systems."
+rust-version = "1.75"
+
+[workspace.dependencies]
+merestone-core = { path = "crates/merestone-core" }
+merestone-cbom = { path = "crates/merestone-cbom" }
+merestone-chain = { path = "crates/merestone-chain" }
+
+[profile.release]
+lto = true
+codegen-units = 1

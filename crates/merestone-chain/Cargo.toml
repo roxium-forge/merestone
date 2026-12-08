@@ -1,0 +1,10 @@
+[package]
+name = "merestone-chain"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Chain-specific key exposure rules (Bitcoin output types first)."
+
+[dependencies]
+merestone-core.workspace = true

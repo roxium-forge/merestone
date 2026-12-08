@@ -1,0 +1,114 @@
+= merestone
+:toc: left
+:toclevels: 2
+
+*Durability assessment for post-quantum crypto systems.*
+
+A merestone is the fixed reference stone a parish re-walked every year to confirm
+the boundary still held. This tool does the same thing to a crypto stack: it
+establishes what is exposed, what a migration costs, and in what order to move.
+
+== Why this exists
+
+Four good scanners already find quantum-vulnerable cryptography in source code:
+`pqc-check`, `qScan`, `Quantum Core` and SCANOSS `crypto-finder`. None of them
+answers the three questions an operator actually has to answer before migrating:
+
+. *How much of my value is exposed?* Not "does my code call secp256k1" — but how
+much of the balance sits behind public keys that are **already on-chain**, where
+adding a new key does not help.
+. *What does it cost?* An ML-DSA-65 signature is roughly 52 times an Ed25519
+signature. Nobody publishes what that does to storage, bandwidth and fees at your
+throughput.
+. *What do I do first?* Order matters, and the rollback plan matters more.
+
+merestone is the decision layer that sits on top of whatever scanner you already use.
+
+== Status
+
+v0.1.0. Early, deliberately small, and honest about it. Three commands work:
+`assay`, `budget`, `plan`. Nothing here is an audit, and nothing here replaces
+one.
+
+== Quick start
+
+[source,bash]
+----
+cargo build --release
+
+./target/release/merestone budget --tps 10000
+./target/release/merestone assay my-cbom.json
+./target/release/merestone assay my-cbom.json --fail-on-vulnerable   # CI gate
+./target/release/merestone plan
+./target/release/merestone matrix
+----
+
+=== What the numbers mean
+
+At 10,000 transactions per second with one ML-DSA-65 signature each:
+
+[cols="1,1",options="header"]
+|===
+| Scheme | Signature bytes per second
+
+| Ed25519
+| 625 KiB/s
+
+| ML-DSA-65
+| 31.56 MiB/s
+|===
+
+That is 2.9 TB of signature bytes per day, before payloads, indexes or consensus
+overhead. These are the figures that change migration plans, and they are
+reproducible: `cargo test -p merestone-core` asserts them against hand
+arithmetic.
+
+== The exposure model
+
+Three classes. The distinction between the first two is the whole point:
+
+[cols="1,3",options="header"]
+|===
+| Class | Meaning
+
+| structural
+| The public key is already on-chain. A new PQ key does not protect this until
+the funds move.
+
+| operational
+| The key is not revealed yet, but the signing practice is unsafe.
+
+| compensated
+| Migrated behind a PQ-safe or hash-locked output, or the classical key retired.
+|===
+
+Normative text lives in `spec/PQM-001.adoc`. Where a classification is
+debatable, the spec says so rather than deciding silently.
+
+== No dependencies
+
+The workspace has zero third-party crates. A tool that measures other people's
+supply chains should have a short one of its own, so the CBOM reader in
+`merestone-cbom` is a small, tested JSON parser instead of a dependency.
+
+== Building on macOS
+
+If the link step fails with `clang: error: linker command failed`, your Command
+Line Tools default SDK probably does not match your running macOS. Compare
+`xcrun --show-sdk-version` with `sw_vers -productVersion`, then pin the matching
+SDK:
+
+[source,bash]
+----
+export SDKROOT=/Library/Developer/CommandLineTools/SDKs/MacOSX26.5.sdk
+cargo build
+----
+
+== Contributing
+
+See `CONTRIBUTING.md`. Corrections to the compatibility matrix are the most
+valuable contribution and the easiest place to start.
+
+== License
+
+Apache-2.0. See `LICENSE`.

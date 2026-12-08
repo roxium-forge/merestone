@@ -1,0 +1,25 @@
+# merestone compatibility matrix
+#
+# Tab-separated. Columns:
+#   entity | scheme | status | activation | verified | source
+#
+# status:     mainnet | mainnet-single-tx | contract-only | testnet | proposal
+# activation: by-default | opt-in | n/a
+#
+# Rule: every row carries the date it was last verified, because a stale row is
+# a wrong row. If you cannot cite a source, do not add the row.
+#
+# This file is deliberately plain text: it diffs cleanly in review, and
+# `merestone matrix` reads it without a YAML parser in the dependency tree.
+
+entity	scheme	status	activation	verified	source
+QRL	XMSS	mainnet	by-default	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Tidecoin	Falcon-512	mainnet	by-default	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Abelian	lattice-based	mainnet	by-default	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+NEAR	ML-DSA-65	mainnet	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Algorand	Falcon-1024	mainnet	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Bittensor	ML-DSA-65 / Falcon-512 / Falcon-1024	mainnet	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Stellar	contract-level PQ guard	contract-only	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Starknet	experimental PQ account	mainnet-single-tx	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Cellframe	experimental PQ	mainnet-single-tx	opt-in	2026-12-07	Coindoo 11-of-53 post-quantum tracker
+Bitcoin	BIP-360 P2MR	proposal	n/a	2026-12-07	BIP-360 / Delving Bitcoin discussion

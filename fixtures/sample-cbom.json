@@ -1,0 +1,59 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-07T00:00:00Z",
+    "component": { "name": "example-wallet", "type": "application" }
+  },
+  "components": [
+    {
+      "name": "transaction-signer",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "ECDSA-secp256k1" }
+      }
+    },
+    {
+      "name": "address-derivation",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "Ed25519" }
+      }
+    },
+    {
+      "name": "transport-key-exchange",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "X25519" }
+      }
+    },
+    {
+      "name": "backup-signer",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "ML-DSA-65" }
+      }
+    },
+    {
+      "name": "content-address",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "SHA-256" }
+      }
+    },
+    {
+      "name": "vendor-hsm-wrapper",
+      "type": "cryptographic-asset",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": { "algorithmName": "vendor-lattice-v2" }
+      }
+    }
+  ]
+}

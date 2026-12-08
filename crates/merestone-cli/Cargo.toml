@@ -1,0 +1,16 @@
+[package]
+name = "merestone-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The merestone command line tool."
+
+[[bin]]
+name = "merestone"
+path = "src/main.rs"
+
+[dependencies]
+merestone-core.workspace = true
+merestone-cbom.workspace = true
+merestone-chain.workspace = true
