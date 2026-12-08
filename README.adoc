@@ -175,8 +175,6 @@ valuable contribution and the easiest place to start.
 
 * `spec/PQM-001.adoc` — the normative model: exposure classes and migration phases
 * `docs/ESSAY-01-address-fragmentation.md` — why the retrofit is where the risk is
-* `docs/EXPOSURE-BRIEF-TEMPLATE.md` — the structure of a paid assessment
-* `docs/GRANT-NARRATIVE.md` — the funded-work application this supports
 * `CHANGELOG.md` — what changed and when
 
 == License
