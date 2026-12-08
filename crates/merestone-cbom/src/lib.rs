@@ -374,13 +374,18 @@ pub fn classify(algorithm: &str) -> (Primitive, bool) {
 /// Read a CycloneDX CBOM into the canonical model.
 pub fn ingest(input: &str) -> Result<Cbom, IngestError> {
     let root = parse(input).map_err(IngestError::Parse)?;
-    let components = root
+    let top = root
         .get("components")
         .and_then(|c| c.as_array())
         .ok_or(IngestError::NotACbom)?;
 
-    let mut assets = Vec::with_capacity(components.len());
-    for component in components {
+    let mut flat: Vec<&Json> = Vec::new();
+    for component in top {
+        collect_components(component, &mut flat);
+    }
+
+    let mut assets = Vec::with_capacity(flat.len());
+    for component in flat {
         let fallback = component
             .get("name")
             .and_then(|n| n.as_str())
@@ -400,6 +405,21 @@ pub fn ingest(input: &str) -> Result<Cbom, IngestError> {
     }
 
     Ok(Cbom { assets })
+}
+
+/// Depth-first collection of a component and its nested components.
+///
+/// CycloneDX allows `components[].components`. A producer that groups findings
+/// hierarchically would otherwise have most of its inventory silently dropped —
+/// which is precisely the failure mode this tool exists to prevent. Understating
+/// exposure is worse than reporting nothing.
+fn collect_components<'a>(component: &'a Json, out: &mut Vec<&'a Json>) {
+    out.push(component);
+    if let Some(nested) = component.get("components").and_then(|c| c.as_array()) {
+        for child in nested {
+            collect_components(child, out);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -484,5 +504,30 @@ mod tests {
     fn unicode_escapes_survive() {
         let v = parse(r#""caf\u00e9""#).unwrap();
         assert_eq!(v.as_str(), Some("café"));
+    }
+
+    #[test]
+    fn nested_components_are_collected_not_dropped() {
+        let nested = r#"
+        {
+          "components": [
+            {
+              "name": "wallet-binary",
+              "components": [
+                { "name": "signer", "cryptoProperties": { "algorithmProperties": { "algorithmName": "ECDSA-secp256k1" } } },
+                { "name": "kex",    "cryptoProperties": { "algorithmProperties": { "algorithmName": "X25519" } } }
+              ]
+            },
+            { "name": "top-level", "cryptoProperties": { "algorithmProperties": { "algorithmName": "ML-DSA-65" } } }
+          ]
+        }
+        "#;
+        let cbom = ingest(nested).expect("nested CBOM should parse");
+        assert_eq!(
+            cbom.assets.len(),
+            4,
+            "parent plus two children plus sibling"
+        );
+        assert_eq!(cbom.vulnerable(), 2, "secp256k1 and X25519");
     }
 }
